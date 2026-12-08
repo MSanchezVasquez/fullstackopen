@@ -67,7 +67,7 @@ const App = () => {
   const note = match ? notes.find((note) => note.id === match.params.id) : null;
 
   return (
-    <Router>
+    <div>
       <div>
         <Link style={padding} to="/">
           home
@@ -97,7 +97,7 @@ const App = () => {
       </Routes>
       
       <Footer />
-    </Router>
+    </div>
   );
 };
 
