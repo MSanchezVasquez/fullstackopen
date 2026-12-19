@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react'
-import { Routes, Route, useNavigate } from 'react-router-dom'
+import { Routes, Route, useNavigate, Link } from 'react-router-dom'
 import blogService from './services/blogs'
 import loginService from './services/login'
 import Menu from './components/Menu'
 import LoginView from './components/LoginView'
-import Blog from './components/Blog'
+import BlogView from './components/BlogView'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -58,6 +58,48 @@ const App = () => {
     navigate('/')
   }
 
+  const handleLike = async (blog) => {
+    if (!user) {
+      notify('You must be logged in to like a blog', 'error')
+      return
+    }
+
+    const updatedPayload = {
+      title: blog.title,
+      author: blog.author,
+      url: blog.url,
+      likes: blog.likes + 1,
+      user: blog.user?.id || blog.user,
+    }
+
+    try {
+      const returnedBlog = await blogService.update(blog.id, updatedPayload)
+      const blogWithUser = { ...returnedBlog, user: blog.user }
+      setBlogs(blogs.map((b) => (b.id === blog.id ? blogWithUser : b)))
+    } catch {
+      notify('Error updating likes', 'error')
+    }
+  }
+
+  const handleRemove = async (blog) => {
+    const confirmed = window.confirm(
+      `Remove blog ${blog.title} by ${blog.author}?`,
+    )
+    if (!confirmed) {
+      return false
+    }
+
+    try {
+      await blogService.remove(blog.id)
+      setBlogs(blogs.filter((b) => b.id !== blog.id))
+      notify(`Removed ${blog.title}`, 'info')
+      return true
+    } catch {
+      notify('Error removing blog', 'error')
+      return false
+    }
+  }
+
   const sortedBlogs = [...blogs].sort((a, b) => b.likes - a.likes)
 
   return (
@@ -78,13 +120,30 @@ const App = () => {
           element={
             <div>
               <h2>blogs</h2>
-              {sortedBlogs.map((blog) => (
-                <Blog key={blog.id} blog={blog} user={user} />
-              ))}
+              <ul>
+                {sortedBlogs.map((blog) => (
+                  <li key={blog.id}>
+                    <Link to={`/blogs/${blog.id}`}>
+                      {blog.title} by {blog.author}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           }
         />
         <Route path="/login" element={<LoginView onLogin={handleLogin} />} />
+        <Route
+          path="/blogs/:id"
+          element={
+            <BlogView
+              blogs={blogs}
+              user={user}
+              onLike={handleLike}
+              onRemove={handleRemove}
+            />
+          }
+        />
       </Routes>
     </div>
   )
