@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
-import { Routes, Route, useNavigate, Link } from 'react-router-dom'
+import { Routes, Route,Navigate, useNavigate, Link } from 'react-router-dom'
 import blogService from './services/blogs'
 import loginService from './services/login'
 import Menu from './components/Menu'
 import LoginView from './components/LoginView'
 import BlogView from './components/BlogView'
+import CreateBlogView from './components/CreateBlogView'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -100,6 +101,26 @@ const App = () => {
     }
   }
 
+  const handleCreate = async (newBlog) => {
+    try {
+      const createdBlog = await blogService.create(newBlog)
+      const blogWithUser =
+        createdBlog.user && typeof createdBlog.user === 'object'
+          ? createdBlog
+          : { ...createdBlog, user: { id: createdBlog.user || user.id, username: user.username, name: user.name } }
+
+      setBlogs((prevBlogs) => prevBlogs.concat(blogWithUser))
+      notify(
+        `a new blog ${blogWithUser.title} by ${blogWithUser.author} added`,
+        'info',
+      )
+      return true
+    } catch {
+      notify('Error creating blog', 'error')
+      return false
+    }
+  }
+
   const sortedBlogs = [...blogs].sort((a, b) => b.likes - a.likes)
 
   return (
@@ -142,6 +163,16 @@ const App = () => {
               onLike={handleLike}
               onRemove={handleRemove}
             />
+          }
+        />
+        <Route
+          path="/create"
+          element={
+            user ? (
+              <CreateBlogView onCreate={handleCreate} />
+            ) : (
+              <Navigate replace to="/login" />
+            )
           }
         />
       </Routes>

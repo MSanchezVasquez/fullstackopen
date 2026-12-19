@@ -5,10 +5,23 @@ const Menu = ({ user, onLogout }) => {
 
   return (
     <nav style={{ marginBottom: 12 }}>
-      <Link style={padding} to='/'>blogs</Link>
+      <Link style={padding} to="/">
+        blogs
+      </Link>
       {user ? (
-        <button type='button' onClick={onLogout}>logout</button>
-      ) : <Link style={padding} to='/login'>login</Link>}
+        <>
+          <Link style={padding} to="/create">
+            new blog
+          </Link>
+          <button type="button" onClick={onLogout}>
+            logout
+          </button>
+        </>
+      ) : (
+        <Link style={padding} to="/login">
+          login
+        </Link>
+      )}
     </nav>
   )
 }
